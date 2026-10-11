@@ -17,7 +17,6 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers,
   ],
 });
 await client.login(process.env.DISCORD_APP_TOKEN);
@@ -115,10 +114,7 @@ export const getPostsFromDate = async (date: Date) => {
             member = v.member;
           } else {
             try {
-              member = await channel.guild.members.fetch({
-                user: v.author.id,
-                cache: true,
-              });
+              member = await channel.guild.members.fetch(v.author.id);
             } catch (err) {
               // user isn't in server, skip fetching
             }

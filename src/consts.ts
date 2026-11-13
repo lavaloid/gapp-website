@@ -25,3 +25,5 @@ export const POST_COUNT_OFFSETS: {
 };
 
 export const RSS_POST_COUNT = 32;
+
+export const IS_MTG_MODE = process.env.IS_MTG_MODE === "true";

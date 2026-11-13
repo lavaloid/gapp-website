@@ -4,8 +4,9 @@ import { Code } from "astro:components";
 import { getClient, getDateOfPost } from "../discord";
 import MessageCircle from "../icons/message-circle.astro";
 import CalendarDays from "../icons/calendar-days.astro";
-import { formatISODate, formatReadableDate } from "../utils";
+import { formatISODate, formatReadableDate, rot13 } from "../utils";
 import type { TextChannel } from "discord.js";
+import { IS_MTG_MODE } from "../consts";
 interface Props {
   ast: ASTNode;
 }
@@ -61,10 +62,39 @@ if (!Array.isArray(ast) && TYPES_REQUIRING_API.includes(ast.type)) {
             </s>
           );
         case "spoiler":
+          if (!IS_MTG_MODE) {
+            return (
+              <span class="spoiler" tabindex="0">
+                <Astro.self ast={ast.content} />
+              </span>
+            );
+          }
+
+          let content = ast.content;
+          let shouldRot13 = false;
+          if (typeof ast.content === "string") {
+            shouldRot13 = true;
+            content = rot13(ast.content);
+          } else if (Array.isArray(ast.content)) {
+            // TODO: deal with "br" type
+            if (ast.content.every((node) => node.type === "text")) {
+              shouldRot13 = true;
+              content = rot13(ast.content.map((node) => node.content).join(""));
+            }
+          } else {
+            if (ast.content.type === "text") {
+              shouldRot13 = true;
+              content = rot13(ast.content.content);
+            }
+          }
+
           return (
-            <span class="spoiler" tabindex="0">
-              <Astro.self ast={ast.content} />
-            </span>
+            <>
+              {shouldRot13 && "(ROT13) "}
+              <span class="spoiler" tabindex="0">
+                {shouldRot13 ? content : <Astro.self ast={ast.content} />}
+              </span>
+            </>
           );
         case "autolink":
         case "link":

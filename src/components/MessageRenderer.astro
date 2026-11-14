@@ -37,6 +37,28 @@ if (!Array.isArray(ast) && TYPES_REQUIRING_API.includes(ast.type)) {
       switch (ast.type) {
         case "text":
           return ast.content;
+        case "list":
+          if (ast.ordered) {
+            return (
+              <ol start={ast.start}>
+                {ast.items.map((item) => (
+                  <li>
+                    <Astro.self ast={item} />
+                  </li>
+                ))}
+              </ol>
+            );
+          } else {
+            return (
+              <ul>
+                {ast.items.map((item) => (
+                  <li>
+                    <Astro.self ast={item} />
+                  </li>
+                ))}
+              </ul>
+            );
+          }
         case "em":
           return (
             <em>
@@ -164,6 +186,7 @@ if (!Array.isArray(ast) && TYPES_REQUIRING_API.includes(ast.type)) {
         case "inlineCode":
           return <code>{ast.content}</code>;
         case "br":
+        case "newline":
           return <br />;
         case "twemoji":
           // TODO: twemoji

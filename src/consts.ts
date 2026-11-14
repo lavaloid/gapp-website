@@ -2,8 +2,10 @@ export const SITE_TITLE = "GAPP";
 export const SITE_DESCRIPTION =
   "A daily series of pencil puzzles designed to require little to no prior experience to solve. It is hosted on the Cracking the Cryptic's Discord server.";
 
+export const IS_MTG_MODE = process.env.IS_MTG_MODE === "true";
+
 export const GAPP_START_DATE = new Date(2021, 9, 27); // 2021 Oct 27
-export const GAPP_PUBLISH_DELAY_DAYS = 7;
+export const GAPP_PUBLISH_DELAY_DAYS = IS_MTG_MODE ? 0 : 7;
 /**
  * This is the date of the first GAPP post that is posted in #daily-pencil-puzzles, and not
  * copy-pasted from #other-testing-submissions
@@ -25,5 +27,3 @@ export const POST_COUNT_OFFSETS: {
 };
 
 export const RSS_POST_COUNT = 32;
-
-export const IS_MTG_MODE = process.env.IS_MTG_MODE === "true";

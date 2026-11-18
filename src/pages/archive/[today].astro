@@ -10,14 +10,19 @@ import AttachmentRenderer from "../../components/AttachmentRenderer.astro";
 import { parser } from "../../parser";
 import { SITE_DESCRIPTION } from "../../consts";
 
-Astro.response.headers.set("Cache-Control", "public, max-age=3600");
+Astro.response.headers.set("Cache-Control", 
+  "public, "+
+  `max-age=${24 * 60 * 60}, `+
+  `s-max-age=${30 * 24 * 60 * 60}, ` +
+  `stale-while-revalidate=${365 * 24 * 60 * 60}`
+);
 
 const { today } = Astro.params;
 
 const parsedDate: Date = new Date(`${today}T00:00:00Z`);
 
 if (!canDisplayPost(parsedDate)) {
-  return Astro.redirect("/404", 404);
+  return Astro.rewrite("/404");
 }
 
 const yesterday = new Date(+parsedDate - 24 * 60 * 60 * 1000);
